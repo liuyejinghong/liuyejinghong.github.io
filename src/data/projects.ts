@@ -204,7 +204,7 @@ export const PROJECTS: ProjectItem[] = [
 export const WORKBENCH_ITEMS: WorkbenchItem[] = [
   {
     id: 'overfit-guard',
-    label: 'overfit-guard',
+    label: 'overfit',
     repoUrl: 'https://github.com/liuyejinghong/overfit-guard',
     tagline: '6 层零依赖回测与参数试验池过拟合体检',
     command:
@@ -230,7 +230,7 @@ L6 摩擦与跨领域迁移 clear    2x摩擦留存=78.5%  跨领域中位TR=0.6
   },
   {
     id: 'review-standard',
-    label: 'review-standard',
+    label: 'review',
     repoUrl: 'https://github.com/liuyejinghong/review-standard',
     tagline: '按风险分级编排多审查者的智能体审查契约',
     command: 'git clone https://github.com/liuyejinghong/review-standard.git ~/.claude/skills/review-standard',
