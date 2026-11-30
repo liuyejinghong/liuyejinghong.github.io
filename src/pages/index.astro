@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS, WORKBENCH_ITEMS } from '../data/projects';
+import { SITE } from '../data/site';
+
+const featured = PROJECTS.filter((p) => p.featured);
+const notes = (await getCollection('notes')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+---
+
+<BaseLayout currentPath="/">
+  <div class="container">
+    <section class="opening-grid">
+      <div class="masthead">
+        <h1>把真实项目里踩过的坑，炼成可复现的智能体工具。</h1>
+        <p class="masthead-lead">
+          {SITE.description}
+        </p>
+        <p class="masthead-meta">
+          由 <strong>{SITE.author}</strong> 维护，所有工具均来自真实工程实践，采用 MIT 或 Apache 协议开源，可按单仓库独立安装复用。
+        </p>
+        <div class="masthead-actions">
+          <a class="primary-cta" href="/projects">浏览全部 {PROJECTS.length} 个开源项目</a>
+          <a class="inline-link" href={SITE.links.github} target="_blank" rel="me noopener noreferrer">GitHub 主页 ↗</a>
+          <a class="inline-link" href={SITE.links.x} target="_blank" rel="me noopener noreferrer">X (Twitter) ↗</a>
+        </div>
+      </div>
+
+      <aside class="workbench" aria-label="工坊终端速览台">
+        <fieldset class="workbench-tabs" aria-label="切换代表工具">
+          <legend class="sr-only">切换代表工具</legend>
+          {WORKBENCH_ITEMS.map((item, idx) => (
+            <label>
+              <input
+                type="radio"
+                name="workbench-tool"
+                value={item.id}
+                checked={idx === 0}
+              />
+              <span>{item.label}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        {WORKBENCH_ITEMS.map((item, idx) => (
+          <div class="workbench-panel" data-workbench-panel={item.id} hidden={idx !== 0}>
+            <div class="workbench-head">
+              <p class="workbench-tagline">{item.tagline}</p>
+              <a class="inline-link" href={item.repoUrl} target="_blank" rel="noopener noreferrer">仓库 ↗</a>
+            </div>
+            <div class="workbench-cmd">
+              <code>$ {item.command}</code>
+              <button type="button" class="copy-cmd-btn" data-copy-text={item.command}>复制命令</button>
+            </div>
+            <pre class="workbench-output">{item.output}</pre>
+          </div>
+        ))}
+      </aside>
+    </section>
+
+    <section class="section-block" aria-labelledby="featured-heading">
+      <div class="section-head">
+        <h2 id="featured-heading">核心开源项目与站点</h2>
+        <a class="inline-link" href="/projects">查看完整目录与筛选 →</a>
+      </div>
+
+      <div class="bento-grid">
+        {featured.map((project, idx) => (
+          <article class={`bento-cell${idx === 0 ? ' span-2 span-2-md' : idx === 5 || idx === 8 ? ' span-2' : ''}`}>
+            <div>
+              <div class="cell-top">
+                <h3 class="cell-title">{project.name}</h3>
+                <span class="cell-meta">{project.language}</span>
+              </div>
+              <p class="cell-summary">{project.summary}</p>
+            </div>
+            <div class="cell-links">
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">访问在线站 ↗</a>
+              )}
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="notes-heading">
+      <div class="section-head">
+        <h2 id="notes-heading">工坊手记与方法论</h2>
+        <a class="inline-link" href="/notes">全部手记 →</a>
+      </div>
+
+      <ul class="notes-list">
+        {notes.map((note) => (
+          <li class="note-row">
+            <a href={`/notes/${note.id}`}>
+              <time class="note-row-date" datetime={note.data.date}>{note.data.date}</time>
+              <div>
+                <h3 class="note-row-title">{note.data.title}</h3>
+                <p class="note-row-summary">{note.data.summary}</p>
+              </div>
+              <span class="note-row-meta">{note.data.topic} · 约 {note.data.readingMinutes} 分钟</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const radios = document.querySelectorAll('input[name="workbench-tool"]');
+      const panels = document.querySelectorAll('[data-workbench-panel]');
+      function syncWorkbench() {
+        let active = 'overfit-guard';
+        for (const r of radios) {
+          if (r.checked) active = r.value;
+        }
+        for (const p of panels) {
+          p.hidden = p.getAttribute('data-workbench-panel') !== active;
+        }
+      }
+      for (const r of radios) r.addEventListener('change', syncWorkbench);
+
+      for (const btn of document.querySelectorAll('[data-copy-text]')) {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy-text') || '';
+          if (!text || !navigator.clipboard?.writeText) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = '已复制';
+            window.setTimeout(() => { btn.textContent = prev; }, 1600);
+          } catch {}
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

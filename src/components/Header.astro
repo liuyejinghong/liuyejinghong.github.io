@@ -1,0 +1,60 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const isCurrent = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand-wordmark" href="/">
+      <span class="brand-zh">{SITE.title}</span>
+      <span class="brand-en" lang="en">{SITE.titleEn}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="/" aria-current={isCurrent('/') ? 'page' : undefined}>首页</a></li>
+        <li><a href="/projects" aria-current={isCurrent('/projects') ? 'page' : undefined}>开源工具</a></li>
+        <li><a href="/notes" aria-current={isCurrent('/notes') ? 'page' : undefined}>工坊手记</a></li>
+        <li><a href={SITE.links.tripwire} target="_blank" rel="noopener noreferrer">踩雷榜 ↗</a></li>
+        <li><a href={SITE.links.yudian} target="_blank" rel="noopener noreferrer">余电宇宙 ↗</a></li>
+      </ul>
+
+      <button
+        type="button"
+        class="tool-btn menu-trigger"
+        popovertarget="mobile-nav-menu"
+        popovertargetaction="toggle"
+        aria-controls="mobile-nav-menu"
+      >
+        导航
+      </button>
+
+      <div id="mobile-nav-menu" class="mobile-menu-popover" popover="auto">
+        <ul>
+          <li><a href="/" aria-current={isCurrent('/') ? 'page' : undefined}>首页</a></li>
+          <li><a href="/projects" aria-current={isCurrent('/projects') ? 'page' : undefined}>开源工具</a></li>
+          <li><a href="/notes" aria-current={isCurrent('/notes') ? 'page' : undefined}>工坊手记</a></li>
+          <li><a href={SITE.links.tripwire} target="_blank" rel="noopener noreferrer">踩雷榜 ↗</a></li>
+          <li><a href={SITE.links.yudian} target="_blank" rel="noopener noreferrer">余电宇宙 ↗</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="header-tools">
+      <button type="button" class="tool-btn" id="open-search-btn" aria-label="站内全文搜索">
+        <span>搜索</span>
+        <span class="tool-kbd" aria-hidden="true">⌘K</span>
+      </button>
+      <button type="button" class="tool-btn" id="theme-toggle-btn">
+        <span id="theme-toggle-label">跟随系统</span>
+      </button>
+    </div>
+  </div>
+</header>

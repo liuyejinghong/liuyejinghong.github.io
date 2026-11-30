@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes')).sort((a, b) =>
+    b.data.date.localeCompare(a.data.date),
+  );
+  return notes.map((note, idx) => ({
+    params: { id: note.id },
+    props: {
+      note,
+      prev: notes[idx + 1] ?? null,
+      next: notes[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { note, prev, next } = Astro.props;
+const { Content } = await render(note);
+---
+
+<BaseLayout title={note.data.title} description={note.data.summary} currentPath={`/notes/${note.id}`}>
+  <div class="container">
+    <article class="prose-shell">
+      <header class="prose-header">
+        <h1>{note.data.title}</h1>
+        <div class="prose-meta">
+          <span>{SITE.author}</span>
+          <time datetime={note.data.date}>{note.data.date}</time>
+          <span>{note.data.topic}</span>
+          <span>约 {note.data.readingMinutes} 分钟</span>
+          {note.data.relatedRepo && (
+            <a class="inline-link" href={note.data.relatedRepo} target="_blank" rel="noopener noreferrer">
+              关联仓库 {note.data.relatedRepoName || 'GitHub'} ↗
+            </a>
+          )}
+        </div>
+      </header>
+
+      <div class="prose-body">
+        <Content />
+      </div>
+
+      <nav class="masthead-actions" aria-label="相邻手记导航">
+        <a class="inline-link" href="/notes">← 返回手记目录</a>
+        {prev && <a class="inline-link" href={`/notes/${prev.id}`}>上一篇：{prev.data.title}</a>}
+        {next && <a class="inline-link" href={`/notes/${next.id}`}>下一篇：{next.data.title}</a>}
+      </nav>
+    </article>
+  </div>
+</BaseLayout>

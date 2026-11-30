@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORY_LABELS, PROJECTS, type ProjectCategory } from '../data/projects';
+
+const categories: Array<'all' | ProjectCategory> = [
+  'all',
+  'field-lab',
+  'benchmarks',
+  'agent-tools',
+  'worlds',
+];
+---
+
+<BaseLayout title="开源工具" currentPath="/projects">
+  <div class="container">
+    <section class="section-block">
+      <div class="section-head">
+        <h1>全部公开开源项目与在线站点</h1>
+        <span class="cell-meta" id="project-count">共 {PROJECTS.length} 项</span>
+      </div>
+
+      <div class="filter-bar">
+        <fieldset class="segmented-filter" aria-label="按领域筛选开源项目">
+          <legend class="sr-only">按领域筛选开源项目</legend>
+          {categories.map((cat, idx) => (
+            <label>
+              <input type="radio" name="project-category" value={cat} checked={idx === 0} />
+              <span>{CATEGORY_LABELS[cat]}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <input
+          id="project-search"
+          type="search"
+          class="filter-search"
+          aria-label="按关键词筛选项目"
+          placeholder="搜索项目名称、语言或用途..."
+        />
+      </div>
+
+      <div class="bento-grid" id="projects-grid">
+        {PROJECTS.map((project) => (
+          <article
+            class="bento-cell"
+            data-project-card
+            data-category={project.category}
+            data-haystack={`${project.name} ${project.categoryLabel} ${project.language} ${project.form} ${project.summary}`.toLowerCase()}
+          >
+            <div>
+              <div class="cell-top">
+                <h2 class="cell-title">{project.name}</h2>
+                <span class="cell-meta">{project.language}</span>
+              </div>
+              <p class="cell-summary">{project.summary}</p>
+            </div>
+            <div class="cell-links">
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">访问在线站 ↗</a>
+              )}
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <button type="button" class="tool-btn" data-copy-clone={project.cloneCmd}>复制 clone</button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const radios = document.querySelectorAll('input[name="project-category"]');
+      const search = document.getElementById('project-search');
+      const cards = document.querySelectorAll('[data-project-card]');
+      const counter = document.getElementById('project-count');
+
+      function applyFilter() {
+        let cat = 'all';
+        for (const r of radios) {
+          if (r.checked) cat = r.value;
+        }
+        const q = (search?.value || '').trim().toLowerCase();
+        let shown = 0;
+        for (const card of cards) {
+          const matchCat = cat === 'all' || card.getAttribute('data-category') === cat;
+          const matchQ = !q || (card.getAttribute('data-haystack') || '').includes(q);
+          const visible = matchCat && matchQ;
+          card.hidden = !visible;
+          if (visible) shown += 1;
+        }
+        if (counter) counter.textContent = '共 ' + shown + ' 项';
+      }
+
+      for (const r of radios) r.addEventListener('change', applyFilter);
+      search?.addEventListener('input', applyFilter);
+
+      for (const btn of document.querySelectorAll('[data-copy-clone]')) {
+        btn.addEventListener('click', async () => {
+          const cmd = btn.getAttribute('data-copy-clone') || '';
+          if (!cmd || !navigator.clipboard?.writeText) return;
+          try {
+            await navigator.clipboard.writeText(cmd);
+            const prev = btn.textContent;
+            btn.textContent = '已复制';
+            window.setTimeout(() => { btn.textContent = prev; }, 1600);
+          } catch {}
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

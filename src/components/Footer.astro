@@ -1,0 +1,16 @@
+---
+import { SITE } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© {new Date().getFullYear()} {SITE.author} · {SITE.title}</span>
+    <div class="footer-links">
+      <a href={SITE.links.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
+      <a href={SITE.links.x} target="_blank" rel="me noopener noreferrer">X (Twitter)</a>
+      <a href={SITE.links.tripwire} target="_blank" rel="noopener noreferrer">踩雷榜</a>
+      <a href={SITE.links.yudian} target="_blank" rel="noopener noreferrer">余电宇宙</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const notes = (await getCollection('notes')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+---
+
+<BaseLayout title="工坊手记" currentPath="/notes">
+  <div class="container">
+    <section class="section-block">
+      <div class="section-head">
+        <h1>工坊手记与方法论</h1>
+        <span class="cell-meta">共 {notes.length} 篇</span>
+      </div>
+
+      <ul class="notes-list">
+        {notes.map((note) => (
+          <li class="note-row">
+            <a href={`/notes/${note.id}`}>
+              <time class="note-row-date" datetime={note.data.date}>{note.data.date}</time>
+              <div>
+                <h2 class="note-row-title">{note.data.title}</h2>
+                <p class="note-row-summary">{note.data.summary}</p>
+              </div>
+              <span class="note-row-meta">{note.data.topic} · 约 {note.data.readingMinutes} 分钟</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

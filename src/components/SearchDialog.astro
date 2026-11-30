@@ -1,0 +1,99 @@
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-dialog-label">
+  <div class="search-dialog-head">
+    <label id="search-dialog-label" for="search-dialog-input" class="sr-only">搜索本站工具与工坊手记</label>
+    <input
+      id="search-dialog-input"
+      class="search-dialog-input"
+      type="search"
+      placeholder="输入关键词搜索开源工具、方法论或统计指标..."
+      autocomplete="off"
+    />
+    <button type="button" class="tool-btn" id="close-search-btn">关闭</button>
+  </div>
+  <div id="search-dialog-results" class="search-dialog-results" role="region" aria-live="polite">
+    <p class="workbench-tagline">支持离线检索全部开源项目简介与工坊手记正文。</p>
+  </div>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('search-dialog');
+    const openBtn = document.getElementById('open-search-btn');
+    const closeBtn = document.getElementById('close-search-btn');
+    const input = document.getElementById('search-dialog-input');
+    const resultsBox = document.getElementById('search-dialog-results');
+    let pagefindPromise = null;
+    let searchSeq = 0;
+
+    function loadPagefind() {
+      if (!pagefindPromise) {
+        pagefindPromise = import('/pagefind/pagefind.js')
+          .then(async (pf) => {
+            if (typeof pf.init === 'function') await pf.init();
+            return pf;
+          })
+          .catch(() => null);
+      }
+      return pagefindPromise;
+    }
+
+    function openSearch() {
+      if (!dialog || dialog.open) return;
+      dialog.showModal();
+      input?.focus();
+      void loadPagefind();
+    }
+
+    openBtn?.addEventListener('click', openSearch);
+    closeBtn?.addEventListener('click', () => dialog?.close());
+    dialog?.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (dialog?.open) dialog.close();
+        else openSearch();
+      }
+    });
+
+    input?.addEventListener('input', async () => {
+      const seq = ++searchSeq;
+      const q = input.value.trim();
+      if (!resultsBox) return;
+      if (!q) {
+        resultsBox.innerHTML = '<p class="workbench-tagline">支持离线检索全部开源项目简介与工坊手记正文。</p>';
+        return;
+      }
+      const pf = await loadPagefind();
+      if (seq !== searchSeq) return;
+      if (!pf) {
+        resultsBox.innerHTML = '<p class="workbench-tagline">本地开发模式未生成离线索引，请先执行 npm run build 后使用 npm run preview 体验全文搜索。</p>';
+        return;
+      }
+      const search = await pf.search(q);
+      if (seq !== searchSeq) return;
+      const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+      if (seq !== searchSeq) return;
+      if (!items.length) {
+        resultsBox.innerHTML = '<p class="workbench-tagline">未找到匹配内容，换一个关键词试试。</p>';
+        return;
+      }
+      resultsBox.replaceChildren();
+      for (const item of items) {
+        const a = document.createElement('a');
+        a.className = 'search-result-item';
+        a.href = item.url;
+        const title = document.createElement('div');
+        title.className = 'search-result-title';
+        title.textContent = item.meta?.title || item.url;
+        const excerpt = document.createElement('div');
+        excerpt.className = 'search-result-excerpt';
+        excerpt.innerHTML = item.excerpt || '';
+        a.append(title, excerpt);
+        resultsBox.appendChild(a);
+      }
+    });
+  })();
+</script>
