@@ -1,13 +1,15 @@
 ---
 import { SITE } from '../data/site';
+import { CATALOG_STATS } from '../data/projects';
 ---
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <span>© {new Date().getFullYear()} {SITE.author} · {SITE.title}</span>
+    <span>© {new Date().getFullYear()} {SITE.author} · {SITE.title} · 最近同步 {CATALOG_STATS.syncedAt}</span>
     <div class="footer-links">
+      <a href={SITE.links.quantKbWeb} target="_blank" rel="noopener noreferrer">量化知识库</a>
       <a href={SITE.links.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
-      <a href={SITE.links.x} target="_blank" rel="me noopener noreferrer">X (Twitter)</a>
+      <a href={SITE.links.x} target="_blank" rel="me noopener noreferrer">X (@{SITE.links.xHandle})</a>
       <a href={SITE.links.tripwire} target="_blank" rel="noopener noreferrer">踩雷榜</a>
       <a href={SITE.links.yudian} target="_blank" rel="noopener noreferrer">余电宇宙</a>
       <a href="/rss.xml">RSS</a>

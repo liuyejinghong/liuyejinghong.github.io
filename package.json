@@ -1,12 +1,13 @@
 {
   "name": "ethan-field-lab",
   "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Ethan 的实战工坊 / Ethan's Field Lab: open-source tools for AI coding agents, benchmarks, and technical notes.",
+  "description": "Ethan 的实战工坊 / Ethan's Field Lab: quant systems, AI agent tooling, benchmarks, and sci-fi notes.",
   "scripts": {
+    "sync": "node scripts/sync_github_catalog.mjs",
     "dev": "astro dev --host 127.0.0.1 --port 4321",
-    "build": "astro build && npx pagefind --site dist",
+    "build": "node scripts/sync_github_catalog.mjs && astro build && npx pagefind --site dist",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "check": "astro check"
   },

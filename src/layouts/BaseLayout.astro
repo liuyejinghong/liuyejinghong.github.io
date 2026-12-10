@@ -28,6 +28,12 @@ const canonical = new URL(currentPath, SITE.url).href;
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -36,9 +42,9 @@ const canonical = new URL(currentPath, SITE.url).href;
       (() => {
         try {
           const saved = localStorage.getItem('ethan-lab-theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.dataset.theme = saved;
-          }
+          const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          const mode = saved === 'light' || saved === 'dark' ? saved : sys;
+          document.documentElement.dataset.theme = mode;
         } catch {}
       })();
     </script>
@@ -52,34 +58,156 @@ const canonical = new URL(currentPath, SITE.url).href;
     <SearchDialog />
     <script is:inline>
       (() => {
-        const key = 'ethan-lab-theme';
+        const THEME_KEY = 'ethan-lab-theme';
+        const SWEEP_MS = 680;
+        const SWEEP_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
         const btn = document.getElementById('theme-toggle-btn');
-        const label = document.getElementById('theme-toggle-label');
-        const order = ['auto', 'dark', 'light'];
-        const names = { auto: '跟随系统', dark: '深色', light: '浅色' };
+        let busy = false;
 
-        function currentMode() {
-          const t = document.documentElement.dataset.theme;
-          return t === 'light' || t === 'dark' ? t : 'auto';
-        }
-
-        function apply(mode) {
-          if (mode === 'light' || mode === 'dark') {
-            document.documentElement.dataset.theme = mode;
-            try { localStorage.setItem(key, mode); } catch {}
-          } else {
-            delete document.documentElement.dataset.theme;
-            try { localStorage.removeItem(key); } catch {}
+        function applyTheme(mode, persist = true) {
+          document.documentElement.dataset.theme = mode;
+          if (persist) {
+            try { localStorage.setItem(THEME_KEY, mode); } catch {}
           }
-          if (label) label.textContent = names[mode];
-          if (btn) btn.setAttribute('aria-label', '切换配色模式：当前' + names[mode]);
         }
 
-        apply(currentMode());
-        btn?.addEventListener('click', () => {
-          const idx = order.indexOf(currentMode());
-          apply(order[(idx + 1) % order.length]);
+        function toggleWithSweep(ev) {
+          if (busy || !btn) return;
+          const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          if (reduced || typeof document.startViewTransition !== 'function') {
+            applyTheme(next);
+            return;
+          }
+
+          const rect = btn.getBoundingClientRect();
+          const hasPtr = ev && ev.clientX > 0 && ev.clientY > 0;
+          const x = hasPtr ? ev.clientX : rect.left + rect.width / 2;
+          const y = hasPtr ? ev.clientY : rect.top + rect.height / 2;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const maxR = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+          const xPct = ((x / vw) * 100).toFixed(4);
+          const yPct = ((y / vh) * 100).toFixed(4);
+          const rPct = ((maxR / (Math.hypot(vw, vh) / Math.SQRT2)) * 100).toFixed(4);
+
+          busy = true;
+          const root = document.documentElement;
+          root.setAttribute('data-theme-transition', next);
+
+          const ring = document.createElement('div');
+          ring.className = `theme-wave theme-wave--${next}`;
+          ring.setAttribute('aria-hidden', 'true');
+          ring.style.left = `${x - maxR}px`;
+          ring.style.top = `${y - maxR}px`;
+          ring.style.width = `${maxR * 2}px`;
+          ring.style.height = `${maxR * 2}px`;
+
+          const transition = document.startViewTransition(() => {
+            applyTheme(next);
+            document.body.appendChild(ring);
+          });
+
+          transition.ready
+            .then(() => {
+              root.animate(
+                {
+                  clipPath: [
+                    `circle(0% at ${xPct}% ${yPct}%)`,
+                    `circle(${rPct}% at ${xPct}% ${yPct}%)`,
+                  ],
+                },
+                {
+                  duration: SWEEP_MS,
+                  easing: SWEEP_EASING,
+                  pseudoElement: '::view-transition-new(root)',
+                },
+              );
+              root.animate(
+                [
+                  { transform: 'scale(0.01)', opacity: 0.96 },
+                  { transform: 'scale(0.55)', opacity: 0.78, offset: 0.55 },
+                  { transform: 'scale(1.02)', opacity: 0 },
+                ],
+                {
+                  duration: SWEEP_MS,
+                  easing: SWEEP_EASING,
+                  pseudoElement: '::view-transition-new(theme-wave)',
+                },
+              );
+            })
+            .catch(() => {});
+
+          transition.finished
+            .catch(() => {})
+            .finally(() => {
+              ring.remove();
+              root.removeAttribute('data-theme-transition');
+              busy = false;
+            });
+        }
+
+        btn?.addEventListener('click', toggleWithSweep);
+
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener('change', (e) => {
+          try {
+            if (!localStorage.getItem(THEME_KEY)) {
+              applyTheme(e.matches ? 'dark' : 'light', false);
+            }
+          } catch {}
         });
+
+        // Lightweight client-side GitHub stars refresh (15-min session cache)
+        const CACHE_KEY = 'efl:gh-stars-v1';
+        async function hydrateStars() {
+          let map = null;
+          try {
+            const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+            if (cached && Date.now() - cached.ts < 15 * 60 * 1000) map = cached.stars;
+          } catch {}
+
+          if (!map) {
+            try {
+              const res = await fetch(
+                'https://api.github.com/users/liuyejinghong/repos?type=public&per_page=100',
+                { headers: { Accept: 'application/vnd.github+json' } },
+              );
+              if (!res.ok) return;
+              const list = await res.json();
+              if (!Array.isArray(list)) return;
+              map = {};
+              let total = 0;
+              for (const r of list) {
+                if (r.fork || r.archived) continue;
+                const s = Number(r.stargazers_count || 0);
+                map[String(r.name).toLowerCase()] = s;
+                total += s;
+              }
+              map.__total = total;
+              try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), stars: map })); } catch {}
+            } catch {
+              return;
+            }
+          }
+
+          if (!map) return;
+          for (const el of document.querySelectorAll('[data-repo-stars]')) {
+            const key = (el.getAttribute('data-repo-stars') || '').toLowerCase();
+            if (typeof map[key] === 'number' && map[key] > 0) {
+              el.textContent = '★ ' + map[key];
+              el.hidden = false;
+            }
+          }
+          if (typeof map.__total === 'number' && map.__total > 0) {
+            for (const el of document.querySelectorAll('[data-total-stars]')) {
+              el.textContent = String(map.__total);
+            }
+          }
+        }
+        void hydrateStars();
       })();
     </script>
   </body>

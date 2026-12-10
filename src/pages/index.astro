@@ -1,31 +1,60 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { PROJECTS, WORKBENCH_ITEMS } from '../data/projects';
+import { CATALOG_STATS, PROJECTS, WORKBENCH_ITEMS } from '../data/projects';
 import { SITE } from '../data/site';
 
 const featured = PROJECTS.filter((p) => p.featured);
 const notes = (await getCollection('notes')).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
+const domainLabels: Record<string, string> = {
+  '01-foundations': '数理基础',
+  '02-strategies': '策略家族',
+  '03-backtesting-validation': '回测验真',
+  '04-execution-microstructure': '盘口微结构',
+  '05-risk-portfolio': '风控组合',
+  '06-research-systems': '量化架构',
+  '07-postmortems-cases': '暴雷复盘',
+  '08-agent-workflows': 'Agent 工作流',
+  '09-indicators-factors': '指标与因子',
+};
 ---
 
 <BaseLayout currentPath="/">
   <div class="container">
     <section class="opening-grid">
       <div class="masthead">
-        <h1>把真实项目里踩过的坑，炼成可复现的智能体工具。</h1>
+        <h1>不信圣杯，只信能复现的边界。</h1>
         <p class="masthead-lead">
-          {SITE.description}
-        </p>
-        <p class="masthead-meta">
-          由 <strong>{SITE.author}</strong> 维护，所有工具均来自真实工程实践，采用 MIT 或 Apache 协议开源，可按单仓库独立安装复用。
+          <strong>Ethan（柳叶惊鸿）</strong>的开源工坊。不讲空概念——这里只放实盘和工程里逼出来的东西：{CATALOG_STATS.kbCardCount} 篇量化实战笔记、回测过拟合测谎器、AI 编程审查协议，以及一部写火星硅基文明的科幻中篇《余电》。
         </p>
         <div class="masthead-actions">
-          <a class="primary-cta" href="/projects">浏览全部 {PROJECTS.length} 个开源项目</a>
-          <a class="inline-link" href={SITE.links.github} target="_blank" rel="me noopener noreferrer">GitHub 主页 ↗</a>
-          <a class="inline-link" href={SITE.links.x} target="_blank" rel="me noopener noreferrer">X (Twitter) ↗</a>
+          <a class="primary-cta" href={SITE.links.quantKbWeb} target="_blank" rel="noopener noreferrer">
+            进入 Quant Field Notes ↗
+          </a>
+          <a class="secondary-cta" href="/projects">
+            探索全部开源项目
+          </a>
         </div>
+        <dl class="pulse-strip" aria-label="工坊实时数据">
+          <div>
+            <dt>量化笔记</dt>
+            <dd>{CATALOG_STATS.kbCardCount} 篇</dd>
+          </div>
+          <div>
+            <dt>开源项目</dt>
+            <dd>{CATALOG_STATS.totalRepos} 项</dd>
+          </div>
+          <div>
+            <dt>GitHub Stars</dt>
+            <dd data-total-stars>{CATALOG_STATS.totalStars}</dd>
+          </div>
+          <div>
+            <dt>更新于</dt>
+            <dd>{CATALOG_STATS.syncedAt}</dd>
+          </div>
+        </dl>
       </div>
 
       <aside class="workbench" aria-label="工坊终端速览台">
@@ -62,34 +91,70 @@ const notes = (await getCollection('notes')).sort((a, b) =>
 
     <section class="section-block" aria-labelledby="featured-heading">
       <div class="section-head">
-        <h2 id="featured-heading">核心开源项目与站点</h2>
-        <a class="inline-link" href="/projects">查看完整目录与筛选 →</a>
+        <h2 id="featured-heading">代表作品</h2>
+        <a class="inline-link" href="/projects">全部 {CATALOG_STATS.totalRepos} 项 →</a>
       </div>
 
       <div class="bento-grid">
         {featured.map((project, idx) => (
-          <article class={`bento-cell${idx === 0 ? ' span-2 span-2-md' : idx === 5 || idx === 8 ? ' span-2' : ''}`}>
+          <article class={`bento-cell${idx === 0 ? ' span-2 span-2-md is-flagship' : idx === 9 ? ' span-2' : ''}`}>
             <div>
               <div class="cell-top">
                 <h3 class="cell-title">{project.name}</h3>
-                <span class="cell-meta">{project.language}</span>
+                <div class="cell-badges">
+                  <span class="cell-star" data-repo-stars={project.repoName} hidden={project.stars === 0}>
+                    ★ {project.stars}
+                  </span>
+                  <span class="cell-meta">{project.language}</span>
+                </div>
               </div>
               <p class="cell-summary">{project.summary}</p>
             </div>
-            <div class="cell-links">
-              {project.liveUrl && (
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">访问在线站 ↗</a>
-              )}
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+            <div class="cell-foot">
+              <div class="cell-links">
+                {project.liveUrl && (
+                  <a class="cell-primary-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                    {project.liveLabel || '访问在线站'} ↗
+                  </a>
+                )}
+                <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+              <span class="cell-updated">{project.pushedAt}</span>
             </div>
           </article>
         ))}
       </div>
     </section>
 
+    {CATALOG_STATS.recentKbCards.length > 0 && (
+      <section class="section-block" aria-labelledby="kb-stream-heading">
+        <div class="section-head">
+          <h2 id="kb-stream-heading">知识库近选</h2>
+          <a class="inline-link" href={SITE.links.quantKbWeb} target="_blank" rel="noopener noreferrer">
+            同步自 Quant Field Notes · {CATALOG_STATS.kbCardCount} 篇 ↗
+          </a>
+        </div>
+
+        <ul class="notes-list">
+          {CATALOG_STATS.recentKbCards.map((card) => (
+            <li class="note-row">
+              <a href={card.url} target="_blank" rel="noopener noreferrer">
+                <span class="note-row-badge">{domainLabels[card.domain] || card.domain}</span>
+                <div>
+                  <h3 class="note-row-title">{card.title}</h3>
+                  <p class="note-row-summary">{card.summary}</p>
+                </div>
+                <span class="note-row-meta">{card.updated} ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="section-block" aria-labelledby="notes-heading">
       <div class="section-head">
-        <h2 id="notes-heading">工坊手记与方法论</h2>
+        <h2 id="notes-heading">工坊手记</h2>
         <a class="inline-link" href="/notes">全部手记 →</a>
       </div>
 
@@ -115,7 +180,7 @@ const notes = (await getCollection('notes')).sort((a, b) =>
       const radios = document.querySelectorAll('input[name="workbench-tool"]');
       const panels = document.querySelectorAll('[data-workbench-panel]');
       function syncWorkbench() {
-        let active = 'overfit-guard';
+        let active = 'quant-kb';
         for (const r of radios) {
           if (r.checked) active = r.value;
         }

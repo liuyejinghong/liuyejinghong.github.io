@@ -1,0 +1,297 @@
+{
+  "syncedAt": "2026-12-10",
+  "githubUser": "liuyejinghong",
+  "totalPublicRepos": 18,
+  "totalStars": 27,
+  "kb": {
+    "cardCount": 196,
+    "domainCount": 9,
+    "recentCards": [
+      {
+        "id": "exec-algorithms-twap-vwap-almgren-chriss",
+        "title": "机构拆单算法：TWAP、VWAP、POV 与 Almgren-Chriss 最优执行",
+        "summary": "大单直接市价吃单会击穿盘口并暴露意图；TWAP 与 VWAP 按时间或历史成交量曲线均匀拆单，POV 跟踪实时成交占比，Almgren-Chriss 则在冲击成本与价格漂移风险间求解最优执行轨迹。",
+        "domain": "04-execution-microstructure",
+        "updated": "2026-12-10",
+        "url": "https://liuyejinghong.github.io/quant-field-notes-web/04-execution-microstructure/algorithms-twap-vwap-almgren-chriss"
+      },
+      {
+        "id": "bt-backtest-metrics",
+        "title": "回测核心评估指标体系与解读陷阱",
+        "summary": "单看年化收益或毛夏普毫无意义；严谨的回测评审必须联合检验净收益/毛收益衰减、样本外留存、t 统计量、水下时间、换手摩擦与尾部偏度。",
+        "domain": "03-backtesting-validation",
+        "updated": "2026-12-10",
+        "url": "https://liuyejinghong.github.io/quant-field-notes-web/03-backtesting-validation/backtest-metrics"
+      },
+      {
+        "id": "strat-52-week-high",
+        "title": "52 周新高动量",
+        "summary": "以当前股价与过去 252 日最高价之比刻画投资者锚定偏差，能在不产生长期均值反转的前提下解释大部分经典动量收益；但与低波动率高度共线性且在熊市反弹期同样面临显著崩盘。",
+        "domain": "02-strategies",
+        "updated": "2026-12-10",
+        "url": "https://liuyejinghong.github.io/quant-field-notes-web/02-strategies/equities/52-week-high"
+      },
+      {
+        "id": "ind-adaptive-moving-averages",
+        "title": "EMA/HMA/KAMA/VWMA/SuperTrend 等自适应均线",
+        "summary": "均线设计本质是在滞后性（Lag）与平滑度（Smoothness）之间做帕累托权衡；KAMA 用效率比动态调速，HMA 用加权差值消滞，SuperTrend 用棘轮机制锁定趋势线。",
+        "domain": "09-indicators-factors",
+        "updated": "2026-12-10",
+        "url": "https://liuyejinghong.github.io/quant-field-notes-web/09-indicators-factors/adaptive-moving-averages"
+      },
+      {
+        "id": "case-amaranth-2006",
+        "title": "案例尸检：Amaranth 2006（天然气跨期价差过度集中、误判波动率与平仓陷阱）",
+        "summary": "2006 年 9 月 Amaranth Advisors 因单名交易员在冬季/非冬季天然气跨期价差上押注过高且占市场未平仓量逾半，遭遇价差逆向走阔与清仓无人接盘，两周亏损 66 亿美元清盘。",
+        "domain": "07-postmortems-cases",
+        "updated": "2026-12-10",
+        "url": "https://liuyejinghong.github.io/quant-field-notes-web/07-postmortems-cases/case-amaranth-2006"
+      },
+      {
+        "id": "risk-buffering-and-turnover-speed-limit",
+        "title": "调仓缓冲区 No-Trade Band 与交易成本“限速规则”",
+        "summary": "调仓缓冲区只在目标仓位偏离超过阈值时拉回边界，可削减 30–60% 无效换手；限速规则则从源头拦截成本超标的快信号。",
+        "domain": "05-risk-portfolio",
+        "updated": "2026-12-10",
+        "url": "https://liuyejinghong.github.io/quant-field-notes-web/05-risk-portfolio/buffering-and-turnover-speed-limit"
+      }
+    ]
+  },
+  "repos": [
+    {
+      "name": "quant-field-notes",
+      "fullName": "liuyejinghong/quant-field-notes",
+      "description": "Quant Field Notes — AI Agent 外挂量化实战知识库（197 篇策略/事件驱动/回测验真/盘口微结构/开源生态/暴雷复盘卡片，按需检索不爆上下文，配套在线交互式网页版）",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "pushedAt": "2026-12-10",
+      "htmlUrl": "https://github.com/liuyejinghong/quant-field-notes",
+      "homepage": "https://liuyejinghong.github.io/quant-field-notes-web/",
+      "topics": [
+        "agent-skills",
+        "ai-agents",
+        "backtesting",
+        "knowledge-base",
+        "market-microstructure",
+        "quantitative-trading"
+      ]
+    },
+    {
+      "name": "trade-autopsy",
+      "fullName": "liuyejinghong/trade-autopsy",
+      "description": "6-module quantitative trade loss forensics (MAE/MFE, Edge Ratio, wick-sweep, runs test, whipsaw attribution, Purged CV meta-labeling) — pure Python stdlib CLI & AI Agent skill",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-09",
+      "htmlUrl": "https://github.com/liuyejinghong/trade-autopsy",
+      "homepage": "",
+      "topics": [
+        "agent-skill",
+        "backtesting",
+        "python",
+        "quantitative-finance",
+        "trading"
+      ]
+    },
+    {
+      "name": "overfit-guard",
+      "fullName": "liuyejinghong/overfit-guard",
+      "description": "Standard-library 6-layer backtest & trial-pool overfitting detector (PSR/DSR, CSCV/PBO, Hansen SPA, plateau & cross-asset lie detector) — CLI and agent skill",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-09",
+      "htmlUrl": "https://github.com/liuyejinghong/overfit-guard",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "maintainability-scorecard",
+      "fullName": "liuyejinghong/maintainability-scorecard",
+      "description": "Standard-library maintainability scorecard for Python projects, measured across git snapshots (ISO/IEC 25010 grouping, module-index checks, risk tiers, hotspots). No total score.",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-09",
+      "htmlUrl": "https://github.com/liuyejinghong/maintainability-scorecard",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "agy-pi",
+      "fullName": "liuyejinghong/agy-pi",
+      "description": "Magpie-synced Pi model manager, clean-room reviewer, and closed-book benchmark runner for Google Antigravity",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-09",
+      "htmlUrl": "https://github.com/liuyejinghong/agy-pi",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "review-standard",
+      "fullName": "liuyejinghong/review-standard",
+      "description": "A code review standard for AI agents: risk-graded, multi-reviewer, verified findings, change review and codebase audit modes",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-09",
+      "htmlUrl": "https://github.com/liuyejinghong/review-standard",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "agy-localpilot",
+      "fullName": "liuyejinghong/agy-localpilot",
+      "description": "Zero-GC Unity 6 AI playtesting, 3-tier SystemOne decision router, and live telemetry Sidecar for Antigravity",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-08",
+      "htmlUrl": "https://github.com/liuyejinghong/agy-localpilot",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "agy-hud",
+      "fullName": "liuyejinghong/agy-hud",
+      "description": "Real-time HUD sidecar plugin for Antigravity: per-model speed, context window & compaction tracking, cache countdown, 5h quota pools, and local token/USD usage.",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-03",
+      "htmlUrl": "https://github.com/liuyejinghong/agy-hud",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "field-lab",
+      "fullName": "liuyejinghong/field-lab",
+      "description": "实战工坊 / Field Lab — tools for AI coding agents, built and refined on real projects",
+      "language": "",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-02",
+      "htmlUrl": "https://github.com/liuyejinghong/field-lab",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "tripwire-bench-site",
+      "fullName": "liuyejinghong/tripwire-bench-site",
+      "description": "Tripwire Bench 踩雷榜 — coding benchmark for quantitative trading systems",
+      "language": "HTML",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-12-01",
+      "htmlUrl": "https://github.com/liuyejinghong/tripwire-bench-site",
+      "homepage": "https://liuyejinghong.github.io/tripwire-bench-site/",
+      "topics": []
+    },
+    {
+      "name": "Claude-workflow",
+      "fullName": "liuyejinghong/Claude-workflow",
+      "description": "Claude Code 主控 + GPT-6 / GLM-5.3 原生 subagent 的多模型委托与编排方案（via CLIProxyAPI）",
+      "language": "TypeScript",
+      "stars": 6,
+      "forks": 0,
+      "pushedAt": "2026-11-16",
+      "htmlUrl": "https://github.com/liuyejinghong/Claude-workflow",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "sol-worker-routing-codex",
+      "fullName": "liuyejinghong/sol-worker-routing-codex",
+      "description": "Sol-owned Codex workflow with HERO anti-overdefense and bounded Luna routing.",
+      "language": "Shell",
+      "stars": 18,
+      "forks": 2,
+      "pushedAt": "2026-10-15",
+      "htmlUrl": "https://github.com/liuyejinghong/sol-worker-routing-codex",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "game-design-review",
+      "fullName": "liuyejinghong/game-design-review",
+      "description": "游戏策划视角的试玩评审 skill：四把尺子 / 阶段校准(文字期→像素期) / 红队模式。Game design review skill for AI agents.",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-10-14",
+      "htmlUrl": "https://github.com/liuyejinghong/game-design-review",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "ai-mud",
+      "fullName": "liuyejinghong/ai-mud",
+      "description": "Server-authoritative dark-fantasy Web MUD with governed AI narrative systems.",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-10-03",
+      "htmlUrl": "https://github.com/liuyejinghong/ai-mud",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "Tokly",
+      "fullName": "liuyejinghong/Tokly",
+      "description": "Open-source native macOS AI usage tracker with menu bar statistics and desktop widgets. 本机 AI 用量与费用统计。",
+      "language": "Swift",
+      "stars": 2,
+      "forks": 0,
+      "pushedAt": "2026-09-09",
+      "htmlUrl": "https://github.com/liuyejinghong/Tokly",
+      "homepage": "",
+      "topics": [
+        "macos",
+        "open-source",
+        "swiftui",
+        "token-usage",
+        "widgetkit"
+      ]
+    },
+    {
+      "name": "aiworker-relay",
+      "fullName": "liuyejinghong/aiworker-relay",
+      "description": "OpenRouter coding workers, directed by Codex.",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-08-29",
+      "htmlUrl": "https://github.com/liuyejinghong/aiworker-relay",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "Noesis-Agent",
+      "fullName": "liuyejinghong/Noesis-Agent",
+      "description": "面向加密市场的 AI 交易智能体 一个以真实交易反馈为燃料、以 AI 假设生成和验证闭环为核心的持续适应系统。",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-03-23",
+      "htmlUrl": "https://github.com/liuyejinghong/Noesis-Agent",
+      "homepage": "",
+      "topics": []
+    },
+    {
+      "name": "Qporter-Lite",
+      "fullName": "liuyejinghong/Qporter-Lite",
+      "description": "Lightweight Binance USDⓈ-M futures trading framework for backtesting, Testnet, live execution, and AI-agent-assisted strategy development. 轻量级 Binance U 本位合约交易框架，支持回测、模拟盘、实盘与 AI Agent 辅助策略开发。",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "pushedAt": "2026-03-15",
+      "htmlUrl": "https://github.com/liuyejinghong/Qporter-Lite",
+      "homepage": "",
+      "topics": []
+    }
+  ]
+}

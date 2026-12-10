@@ -1,21 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CATEGORY_LABELS, PROJECTS, type ProjectCategory } from '../data/projects';
+import { CATALOG_STATS, CATEGORY_LABELS, PROJECTS, type ProjectCategory } from '../data/projects';
 
 const categories: Array<'all' | ProjectCategory> = [
   'all',
+  'quant-kb',
   'field-lab',
-  'benchmarks',
   'agent-tools',
   'worlds',
 ];
 ---
 
-<BaseLayout title="开源工具" currentPath="/projects">
+<BaseLayout title="开源项目" currentPath="/projects">
   <div class="container">
     <section class="section-block">
       <div class="section-head">
-        <h1>全部公开开源项目与在线站点</h1>
+        <div>
+          <h1>开源项目</h1>
+          <p class="section-sub">
+            按单仓库独立维护，每日定时同步 GitHub 公开动态（更新于 {CATALOG_STATS.syncedAt}）。
+          </p>
+        </div>
         <span class="cell-meta" id="project-count">共 {PROJECTS.length} 项</span>
       </div>
 
@@ -45,21 +50,31 @@ const categories: Array<'all' | ProjectCategory> = [
             class="bento-cell"
             data-project-card
             data-category={project.category}
-            data-haystack={`${project.name} ${project.categoryLabel} ${project.language} ${project.form} ${project.summary}`.toLowerCase()}
+            data-haystack={`${project.name} ${project.repoName} ${project.categoryLabel} ${project.language} ${project.form} ${project.summary}`.toLowerCase()}
           >
             <div>
               <div class="cell-top">
                 <h2 class="cell-title">{project.name}</h2>
-                <span class="cell-meta">{project.language}</span>
+                <div class="cell-badges">
+                  <span class="cell-star" data-repo-stars={project.repoName} hidden={project.stars === 0}>
+                    ★ {project.stars}
+                  </span>
+                  <span class="cell-meta">{project.language}</span>
+                </div>
               </div>
               <p class="cell-summary">{project.summary}</p>
             </div>
-            <div class="cell-links">
-              {project.liveUrl && (
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">访问在线站 ↗</a>
-              )}
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              <button type="button" class="tool-btn" data-copy-clone={project.cloneCmd}>复制 clone</button>
+            <div class="cell-foot">
+              <div class="cell-links">
+                {project.liveUrl && (
+                  <a class="cell-primary-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                    {project.liveLabel || '访问在线站'} ↗
+                  </a>
+                )}
+                <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <button type="button" class="mini-chip-btn" data-copy-clone={project.cloneCmd}>复制 clone</button>
+              </div>
+              <span class="cell-updated">{project.pushedAt}</span>
             </div>
           </article>
         ))}
