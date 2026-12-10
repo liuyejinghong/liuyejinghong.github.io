@@ -118,7 +118,7 @@ function extractKbSummary(indexData) {
   });
 
   return {
-    cardCount: cards.length,
+    cardCount: rawCards.filter((c) => c && typeof c === 'object' && c.path).length,
     domainCount: domains.size || 9,
     recentCards,
   };

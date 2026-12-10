@@ -2,9 +2,9 @@
   "syncedAt": "2026-12-10",
   "githubUser": "liuyejinghong",
   "totalPublicRepos": 18,
-  "totalStars": 27,
+  "totalStars": 29,
   "kb": {
-    "cardCount": 196,
+    "cardCount": 224,
     "domainCount": 9,
     "recentCards": [
       {
@@ -61,9 +61,9 @@
     {
       "name": "quant-field-notes",
       "fullName": "liuyejinghong/quant-field-notes",
-      "description": "Quant Field Notes — AI Agent 外挂量化实战知识库（197 篇策略/事件驱动/回测验真/盘口微结构/开源生态/暴雷复盘卡片，按需检索不爆上下文，配套在线交互式网页版）",
+      "description": "224 curated quant trading field notes & anti-overfitting pitfalls — structured Markdown KB with zero-dep CLI + AI agent skill",
       "language": "Python",
-      "stars": 1,
+      "stars": 3,
       "forks": 0,
       "pushedAt": "2026-12-10",
       "htmlUrl": "https://github.com/liuyejinghong/quant-field-notes",

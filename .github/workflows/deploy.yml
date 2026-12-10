@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # Daily sync with GitHub public repos & Quant Field Notes at 02:30 UTC
-    - cron: "30 2 * * *"
+    # Sync with GitHub public repos & Quant Field Notes every 6 hours
+    - cron: "30 */6 * * *"
+  repository_dispatch:
+    types: [kb-updated]
   workflow_dispatch:
 
 permissions:
